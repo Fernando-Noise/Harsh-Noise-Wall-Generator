@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>HARSH NOISE WALL GENERATOR</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik+Distressed&display=swap');
+
+:root{
+  --red:#ff2a2a;
+  --fg:#fff;
+  --panel:rgba(0,0,0,.65);
+}
+html,body{height:100%}
+body{
+  margin:0;
+  color:var(--fg);
+  font-family: Courier New, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  background:url("https://i.imgur.com/XmudNoV.jpeg") center/cover fixed no-repeat;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:18px;
+  padding:32px 16px 48px;
+  backdrop-filter: saturate(1.1);
+}
+h1{
+  margin:0 0 10px;
+  font-size:clamp(32px,5vw,56px);
+  letter-spacing:.18em;
+  color:#fff;
+  text-shadow:2px 2px 6px rgba(0,0,0,.85);
+  font-weight:400;
+  font-family: "Rubik Distressed", system-ui;
+}
+
+.bar{
+  background:var(--panel);
+  border:1px solid rgba(255,255,255,.18);
+  padding:10px 14px;
+  border-radius:10px;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+}
+select, button{
+  background:#211;
+  color:var(--fg);
+  border:1px solid #eee;
+  padding:10px 14px;
+  border-radius:8px;
+  font-weight:600;
+  letter-spacing:.08em;
+  cursor:pointer;
+}
+button:hover, select:hover{ border-color:var(--red); color:#fff }
+.stack{display:flex; flex-direction:column; gap:8px; align-items:center}
+
+/* KNOBS SIMPLES */
+.knob-group{
+  display:flex; gap:42px; flex-wrap:wrap; justify-content:center;
+  background:var(--panel); padding:18px 22px; border-radius:14px; border:1px solid rgba(255,255,255,.18);
+}
+.knob-wrap{display:flex; flex-direction:column; align-items:center; gap:8px; min-width:120px}
+.knob-label{font-weight:700; letter-spacing:.08em}
+.knob{
+  width:80px; height:80px; position:relative; border-radius:50%;
+  background:#222;
+  border:2px solid #555;
+  user-select:none;
+  touch-action:none;
+}
+.pointer{
+  position:absolute; left:50%; top:10%;
+  width:4px; height:38%;
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(-150deg);
+  background: var(--red);
+  border-radius:2px;
+}
+.value-tag{
+  position:absolute; bottom:-20px; left:50%; transform:translateX(-50%);
+  font-size:.75rem; background:#000; padding:2px 6px; border-radius:4px;
+}
+
+/* EQ */
+.eq{
+  display:flex; gap:26px; background:var(--panel); padding:18px 22px; border-radius:14px; border:1px solid rgba(255,255,255,.18);
+  align-items:flex-end;
+}
+.eq .col{display:flex; flex-direction:column; align-items:center; gap:10px}
+.eq label{font-weight:700; letter-spacing:.08em}
+input[type="range"].v{
+  writing-mode: bt-lr;
+  -webkit-appearance: slider-vertical;
+  width:40px; height:170px;
+  background:transparent;
+  accent-color: var(--red);
+  cursor:pointer;
+}
+
+.controls{display:flex; gap:14px; flex-wrap:wrap; align-items:center}
+
+/* Rodapé */
+footer{
+  margin-top:auto;
+  color:#fff;
+  font-size:0.85rem;
+  text-align:center;
+  background-color: black;
+  padding: 6px 0;
+}
+
+/* Botão ativo */
+button.active {
+  background: var(--red);
+  color: #fff;
+  border-color: #ffaaaa;
+}
+</style>
+</head>
+<body>
+
+<h1>HARSH NOISE WALL GENERATOR</h1>
+
+<div class="bar controls">
+  <div class="stack">
+    <label for="noiseType"><strong>Noise Type</strong></label>
+    <select id="noiseType">
+      <option value="white">Noise 1</option>
+      <option value="pink">Noise 2</option>
+      <option value="brown">Noise 3</option>
+      <option value="green">Noise 4</option>
+      <option value="black">Noise 5</option>
+    </select>
+  </div>
+  <button id="play">PLAY</button>
+  <button id="stop">STOP</button>
+</div>
+
+<div class="knob-group">
+  <div class="knob-wrap">
+    <div class="knob-label">VOLUME</div>
+    <div class="knob" id="knobVolume" aria-label="Volume">
+      <div class="pointer"></div>
+      <div class="value-tag" id="tagVol">0.50</div>
+    </div>
+  </div>
+
+  <div class="knob-wrap">
+    <div class="knob-label">DISTORTION</div>
+    <div class="knob" id="knobDrive" aria-label="Distortion">
+      <div class="pointer"></div>
+      <div class="value-tag" id="tagDrv">0.50</div>
+    </div>
+  
+  </div>
+</div>
+
+<div class="eq">
+  <div class="col">
+    <label for="bass">BASS</label>
+    <input id="bass" class="v" type="range" min="-30" max="30" step="1" value="0">
+  </div>
+  <div class="col">
+    <label for="mid">MID</label>
+    <input id="mid" class="v" type="range" min="-30" max="30" step="1" value="0">
+  </div>
+  <div class="col">
+    <label for="treble">TREBLE</label>
+    <input id="treble" class="v" type="range" min="-30" max="30" step="1" value="0">
+  </div>
+</div>
+
+<footer>Fernando Souza - fernando_s.i@hotmail.com</footer>
+
+<script>
+let audioCtx, workletNode;
+let preGain, waveShaper, bass, mid, treble, outGain;
+const db2lin = db => Math.pow(10, db/20);
+function makeCurve(amount=1){
+  const n=44100, curve=new Float32Array(n);
+  for(let i=0;i<n;i++){
+    const x=i/n*2-1;
+    curve[i]=Math.tanh(amount*10*x);
+  }
+  return curve;
+}
+
+const workletCode = `
+class HNWNoise extends AudioWorkletProcessor{
+  constructor(){
+    super();
+    this.type='white';
+    this.lastBrown=0;
+    this.pink_b0=0; this.pink_b1=0; this.pink_b2=0; this.pink_b3=0; this.pink_b4=0; this.pink_b5=0; this.pink_b6=0;
+    this.greenPhase = 0;
+    this.blackLast = 0;
+    this.port.onmessage = e => { if(e.data && e.data.type) this.type = e.data.type; };
+  }
+  process(inputs, outputs){
+    const out = outputs[0][0];
+    const len = out.length;
+    for(let i=0;i<len;i++){
+      let sample = 0;
+      if(this.type==='white'){
+        sample = Math.random()*2-1;
+      } else if(this.type==='pink'){
+        const w=Math.random()*2-1;
+        this.pink_b0=0.99886*this.pink_b0+w*0.0555179; this.pink_b1=0.99332*this.pink_b1+w*0.0750759;
+        this.pink_b2=0.969*this.pink_b2+w*0.1538520; this.pink_b3=0.86650*this.pink_b3+w*0.3104856;
+        this.pink_b4=0.55000*this.pink_b4+w*0.5329522; this.pink_b5=-0.7616*this.pink_b5-w*0.0168980;
+        sample = (this.pink_b0+this.pink_b1+this.pink_b2+this.pink_b3+this.pink_b4+this.pink_b5+this.pink_b6+w*0.5362)*0.11;
+        this.pink_b6=w*0.115926;
+      } else if(this.type==='brown'){
+        const w=Math.random()*2-1;
+        const v=(this.lastBrown+0.02*w)/1.02; this.lastBrown=v;
+        sample = v*3.5;
+      } else if(this.type==='green'){
+        this.greenPhase += 0.02 + Math.random()*0.03;
+        sample = Math.sin(this.greenPhase*2*Math.PI) * (Math.random()*0.5+0.5);
+      } else if(this.type==='black'){
+        const w=Math.random()*2-1;
+        this.blackLast = (this.blackLast*0.95 + w*0.05);
+        sample = this.blackLast*1.5;
+      }
+      out[i]=sample;
+    }
+    return true;
+  }
+}
+registerProcessor('hnw-noise', HNWNoise);
+`;
+
+async function initAudio(){
+  if(audioCtx) return;
+  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  const blob = new Blob([workletCode],{type:'application/javascript'});
+  const url = URL.createObjectURL(blob);
+  await audioCtx.audioWorklet.addModule(url);
+
+  preGain = audioCtx.createGain();
+  waveShaper = audioCtx.createWaveShaper();
+  waveShaper.curve = makeCurve(0.5);
+
+  bass = audioCtx.createBiquadFilter(); bass.type='lowshelf'; bass.frequency.value=200;
+  mid  = audioCtx.createBiquadFilter(); mid.type='peaking'; mid.frequency.value=1000; mid.Q.value=1;
+  treble=audioCtx.createBiquadFilter(); treble.type='highshelf'; treble.frequency.value=5000;
+
+  outGain = audioCtx.createGain();
+  outGain.gain.value = db2lin(-12);
+
+  preGain.connect(waveShaper);
+  waveShaper.connect(bass);
+  bass.connect(mid);
+  mid.connect(treble);
+  treble.connect(outGain);
+  outGain.connect(audioCtx.destination);
+}
+
+async function startNoise(){
+  await initAudio();
+  stopNoise();
+  workletNode=new AudioWorkletNode(audioCtx,'hnw-noise');
+  workletNode.connect(preGain);
+  setNoiseType(document.getElementById('noiseType').value);
+}
+function stopNoise(){ if(workletNode){ try{workletNode.disconnect()}catch{} workletNode=null; } }
+function setNoiseType(val){ if(workletNode) workletNode.port.postMessage({type:val}); }
+
+/* EQ */
+document.getElementById('bass').addEventListener('input', e=>{ if(bass) bass.gain.value=parseFloat(e.target.value); });
+document.getElementById('mid').addEventListener('input', e=>{ if(mid) mid.gain.value=parseFloat(e.target.value); });
+document.getElementById('treble').addEventListener('input', e=>{ if(treble) treble.gain.value=parseFloat(e.target.value); });
+
+/* KNOBS */
+function attachKnob(el, onChange, tagEl){
+  let value=0.5; const pointer=el.querySelector('.pointer');
+  function render(){ pointer.style.transform=`translateX(-50%) rotate(${-150+300*value}deg)`; if(tagEl) tagEl.textContent=value.toFixed(2); onChange(value);}
+  render();
+  let dragging=false,lastY=0,sens=0.006;
+  function startDrag(y){ dragging=true; lastY=y; }
+  function moveDrag(y){ if(!dragging)return; const dy=lastY-y; lastY=y; value=Math.min(1,Math.max(0,value+dy*sens)); render(); }
+  function endDrag(){ dragging=false; }
+
+  el.addEventListener('mousedown', e=>{startDrag(e.clientY); e.preventDefault();});
+  window.addEventListener('mouseup', endDrag);
+  window.addEventListener('mousemove', e=>moveDrag(e.clientY));
+
+  el.addEventListener('touchstart', e=>{startDrag(e.touches[0].clientY); e.preventDefault();},{passive:false});
+  window.addEventListener('touchend', endDrag);
+  window.addEventListener('touchmove', e=>{moveDrag(e.touches[0].clientY); e.preventDefault();},{passive:false});
+
+  el.addEventListener('wheel', e=>{ e.preventDefault(); value=Math.min(1,Math.max(0,value-Math.sign(e.deltaY)*0.04)); render(); }, {passive:false});
+  return v=>{ value=Math.min(1,Math.max(0,v)); render(); };
+}
+
+const setVol = attachKnob(document.getElementById('knobVolume'), v=>{ if(outGain) outGain.gain.value=db2lin(-60+60*v); }, document.getElementById('tagVol'));
+const setDrv = attachKnob(document.getElementById('knobDrive'), v=>{
+  if(preGain) preGain.gain.value=db2lin(v*50);
+  if(waveShaper) waveShaper.curve = makeCurve(0.1 + v*3);
+}, document.getElementById('tagDrv'));
+
+const btnPlay = document.getElementById('play');
+const btnStop = document.getElementById('stop');
+
+// STOP começa ativo
+btnStop.classList.add('active');
+
+btnPlay.addEventListener('click', () => {
+  startNoise();
+  btnPlay.classList.add('active');
+  btnStop.classList.remove('active');
+});
+
+btnStop.addEventListener('click', () => {
+  stopNoise();
+  btnStop.classList.add('active');
+  btnPlay.classList.remove('active');
+});
+
+document.getElementById('noiseType').addEventListener('change', e=>setNoiseType(e.target.value));
+
+/* Saturation Overkill */
+const overkillBtn = document.getElementById('overkillBtn');
+let overkill = false;
+
+overkillBtn.addEventListener('click', () => {
+  overkill = !overkill;
+  if (overkill) {
+    if(preGain) preGain.gain.value = db2lin(80);
+    if(waveShaper) waveShaper.curve = makeCurve(50);
+    overkillBtn.classList.add('active');
+  } else {
+    if(preGain) preGain.gain.value = db2lin(25);
+    if(waveShaper) waveShaper.curve = makeCurve(0.1 + 3*0.5);
+    overkillBtn.classList.remove('active');
+  }
+});
+</script>
+</body>
+</html>
