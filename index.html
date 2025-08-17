@@ -100,6 +100,20 @@ input[type="range"].v{
   background:transparent;
   accent-color: var(--red);
   cursor:pointer;
+  /* chave para o toque funcionar bem */
+  touch-action: none;
+}
+
+/* opcional: aumenta a área do “thumb” em mobile */
+input[type="range"].v::-webkit-slider-thumb{
+  -webkit-appearance: none;
+  width:28px; height:28px; border-radius:50%;
+  background:#fff;
+  border:2px solid #999;
+}
+input[type="range"].v::-moz-range-thumb{
+  width:28px; height:28px; border-radius:50%;
+  background:#fff; border:2px solid #999;
 }
 
 .controls{display:flex; gap:14px; flex-wrap:wrap; align-items:center}
@@ -156,7 +170,6 @@ button.active {
       <div class="pointer"></div>
       <div class="value-tag" id="tagDrv">0.50</div>
     </div>
-  
   </div>
 </div>
 
@@ -271,15 +284,55 @@ async function startNoise(){
 function stopNoise(){ if(workletNode){ try{workletNode.disconnect()}catch{} workletNode=null; } }
 function setNoiseType(val){ if(workletNode) workletNode.port.postMessage({type:val}); }
 
-/* EQ */
+/* EQ - eventos padrão */
 document.getElementById('bass').addEventListener('input', e=>{ if(bass) bass.gain.value=parseFloat(e.target.value); });
 document.getElementById('mid').addEventListener('input', e=>{ if(mid) mid.gain.value=parseFloat(e.target.value); });
 document.getElementById('treble').addEventListener('input', e=>{ if(treble) treble.gain.value=parseFloat(e.target.value); });
 
+/* === Suporte a toque para sliders verticais (Pointer Events) === */
+function enableVerticalTouch(input){
+  const min = parseFloat(input.min);
+  const max = parseFloat(input.max);
+  const step = parseFloat(input.step) || 1;
+
+  function setFromClientY(y){
+    const r = input.getBoundingClientRect();
+    const pct = (y - r.top) / r.height;      // 0 topo, 1 base
+    const v = max - pct * (max - min);       // inverte (cima aumenta)
+    const snapped = Math.round(v / step) * step;
+    const clamped = Math.min(max, Math.max(min, snapped));
+    if (clamped !== parseFloat(input.value)) {
+      input.value = clamped;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  input.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') e.preventDefault();
+    input.setPointerCapture && input.setPointerCapture(e.pointerId);
+    setFromClientY(e.clientY);
+  }, { passive: false });
+
+  input.addEventListener('pointermove', (e) => {
+    // e.buttons === 1 normalmente enquanto pressionado
+    if (e.pointerType === 'touch') e.preventDefault();
+    if (e.buttons === 0) return;
+    setFromClientY(e.clientY);
+  }, { passive: false });
+
+  input.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'touch') e.preventDefault();
+    input.releasePointerCapture && input.releasePointerCapture(e.pointerId);
+  }, { passive: false });
+}
+
+// ativa o toque nos três faders
+['bass','mid','treble'].forEach(id => enableVerticalTouch(document.getElementById(id)));
+
 /* KNOBS */
 function attachKnob(el, onChange, tagEl){
   let value=0.5; const pointer=el.querySelector('.pointer');
-  function render(){ pointer.style.transform=`translateX(-50%) rotate(${-150+300*value}deg)`; if(tagEl) tagEl.textContent=value.toFixed(2); onChange(value);}
+  function render(){ pointer.style.transform=`translateX(-50%) rotate(${-150+300*value}deg)`; if(tagEl) tagEl.textContent=value.toFixed(2); onChange(value); }
   render();
   let dragging=false,lastY=0,sens=0.006;
   function startDrag(y){ dragging=true; lastY=y; }
@@ -324,22 +377,23 @@ btnStop.addEventListener('click', () => {
 
 document.getElementById('noiseType').addEventListener('change', e=>setNoiseType(e.target.value));
 
-/* Saturation Overkill */
+/* Saturation Overkill (apenas se existir o botão no HTML) */
 const overkillBtn = document.getElementById('overkillBtn');
 let overkill = false;
-
-overkillBtn.addEventListener('click', () => {
-  overkill = !overkill;
-  if (overkill) {
-    if(preGain) preGain.gain.value = db2lin(80);
-    if(waveShaper) waveShaper.curve = makeCurve(50);
-    overkillBtn.classList.add('active');
-  } else {
-    if(preGain) preGain.gain.value = db2lin(25);
-    if(waveShaper) waveShaper.curve = makeCurve(0.1 + 3*0.5);
-    overkillBtn.classList.remove('active');
-  }
-});
+if (overkillBtn) {
+  overkillBtn.addEventListener('click', () => {
+    overkill = !overkill;
+    if (overkill) {
+      if(preGain) preGain.gain.value = db2lin(80);
+      if(waveShaper) waveShaper.curve = makeCurve(50);
+      overkillBtn.classList.add('active');
+    } else {
+      if(preGain) preGain.gain.value = db2lin(25);
+      if(waveShaper) waveShaper.curve = makeCurve(0.1 + 3*0.5);
+      overkillBtn.classList.remove('active');
+    }
+  });
+}
 </script>
 </body>
 </html>
